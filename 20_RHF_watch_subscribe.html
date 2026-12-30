@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模板</title>
+    <!-- BS5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <!-- BS5 Icon -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+    <!-- axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <!-- 1.React 18 -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+
+    <!-- 2.ReactDOM 18 -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+
+    <!-- React Hook Form -->
+    <script src="https://cdn.jsdelivr.net/npm/react-hook-form/dist/index.umd.js"></script>
+
+    <!-- 3.Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <!-- 4.建立根容器 -->
+    <div id="App"></div>
+  </body>
+
+  <!-- babel 需要轉譯的區塊 -->
+  <script type="text/babel">
+    // 5.定義根元件 App
+    const App = function () {
+      console.log("元件渲染");
+      const { useEffect, useState } = React;
+      const [specialSum, setSpecialSum] = useState(0);
+      const { useForm } = ReactHookForm;
+      const { register, handleSubmit, watch, subscribe } = useForm({
+        defaultValues: {
+          qty: 0,
+          price: 0,
+        },
+      });
+
+      // 事件處理器
+      function submitHandler(data) {
+        console.log("data:", data);
+      }
+
+      const qty = watch("qty");
+      const price = watch("price");
+      const sum = qty * price;
+
+      useEffect(() => {
+        const unsubscribe = subscribe({
+          formState: {
+            values: true,
+          },
+          callback({ values }) {
+            setSpecialSum(values.qty * values.price * 0.8);
+          },
+        });
+
+        return unsubscribe;
+      }, [subscribe]);
+
+      // JSX
+      return (
+        <>
+          <h2>{`原價：${sum} 元 (使用 watch())`}</h2>
+          <h2>{`特價：${specialSum} 元 (使用 subscribe())`}</h2>
+          <form onSubmit={handleSubmit(submitHandler)}>
+            <div className="mb-3">
+              <label htmlFor="qty" className="form-label">
+                數量
+              </label>
+              <input
+                type="number"
+                className="form-control"
+                id="qty"
+                aria-describedby="qty"
+                {...register("qty")}
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="price" className="form-label">
+                價格
+              </label>
+              <input
+                type="number"
+                className="form-control"
+                id="price"
+                aria-describedby="price"
+                {...register("price")}
+              />
+            </div>
+            <button>送出</button>
+          </form>
+        </>
+      );
+    };
+
+    // 6.取得根容器 DOM 節點
+    const rootEl = document.querySelector("#App");
+
+    // 7.建立 React Root 物件
+    // root 是 React UI Tree 的入口 / 根
+    const root = ReactDOM.createRoot(rootEl);
+
+    // 8.將 App 元件渲染到 React Root
+    // 從這裡開始，由 React 管理這個 Root 裡的 UI
+    root.render(<App />);
+  </script>
+</html>
+
+<!--
+1. 載入 React
+        ↓
+2. 載入 ReactDOM
+        ↓
+3. 載入 Babel
+        ↓
+4. HTML 建立根容器
+        ↓
+5. 定義 App 元件
+        ↓
+6. 取得根容器 DOM
+        ↓
+7. 建立 React Root
+        ↓
+8. root.render(<App />)
+        ↓
+   React 開始管理 UI
+-->
+
+<!-- 
+root
+│
+│  render(<App />)
+│        ↓
+│     React Element
+│        ↓
+├── 管理這個 React Element 所形成的 UI Tree
+│
+└── 管理這棵 UI Tree 與實際 DOM 的更新
+-->
