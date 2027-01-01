@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模板</title>
+    <!-- BS5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <!-- BS5 Icon -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+    <!-- axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <!-- 1.React 18 -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+
+    <!-- 2.ReactDOM 18 -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+
+    <!-- React Hook Form -->
+    <script src="https://cdn.jsdelivr.net/npm/react-hook-form/dist/index.umd.js"></script>
+
+    <!-- 3.Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <!-- 4.建立根容器 -->
+    <div id="App"></div>
+  </body>
+
+  <!-- babel 需要轉譯的區塊 -->
+  <script type="text/babel">
+    // 5.定義根元件 App
+    const App = function () {
+      console.log("元件渲染");
+      const { useEffect, useState } = React;
+      const { useForm } = ReactHookForm;
+      const { register, handleSubmit, formState } = useForm({
+        defaultValues: {
+          qty: 0,
+          price: 0,
+        },
+      });
+      const { errors } = formState;
+
+      // 表單提交事件處理器
+      function submitHandler(data) {
+        console.log("data:", data);
+      }
+
+      // JSX
+      return (
+        <>
+          {console.log("errors:", errors)}
+          <div className="container py-4">
+            <form onSubmit={handleSubmit(submitHandler)}>
+              <div className="mb-3">
+                <label htmlFor="qty" className="form-label">
+                  數量
+                </label>
+                <input
+                  type="number"
+                  className={`form-control ${errors.qty && "is-invalid"}`}
+                  id="qty"
+                  aria-describedby="qty"
+                  {...register("qty", { required: true })}
+                />
+                <div class="invalid-feedback">Please choose a username.</div>
+              </div>
+              <div className="mb-3">
+                <label htmlFor="price" className="form-label">
+                  價格
+                </label>
+                <input
+                  type="number"
+                  className={`form-control ${errors.qty && "is-invalid"}`}
+                  id="price"
+                  aria-describedby="price"
+                  {...register("price", { required: true })}
+                />
+                <div class="invalid-feedback">Please choose a username.</div>
+              </div>
+              {/* radio */}
+              <div className="d-flex">
+                <div className="form-check form-check-inline mb-3 ">
+                  <input
+                    className={`form-check-input ${errors.gender && "is-invalid"}`}
+                    type="radio"
+                    name="gender"
+                    id="female"
+                    value="female"
+                    {...register("gender", { required: true })}
+                  />
+                  <label className="form-check-label" htmlFor="female">
+                    female
+                  </label>
+                </div>
+                <div className="form-check form-check-inline d-flex">
+                  <input
+                    className={`form-check-input ${errors.gender && "is-invalid"}`}
+                    type="radio"
+                    name="gender"
+                    id="male"
+                    value="male"
+                    {...register("gender", { required: true })}
+                  />
+
+                  <label className="form-check-label" htmlFor="male">
+                    male
+                  </label>
+                  {errors.gender && (
+                    <div class="invalid-feedback">
+                      Please choose a username.
+                    </div>
+                  )}
+                </div>
+              </div>
+              {/* check */}
+              <div className="d-flex">
+                <div className="form-check form-check-inline  mb-3">
+                  <input
+                    className={`form-check-input ${errors.hobby && "is-invalid"}`}
+                    type="checkbox"
+                    value="swimming"
+                    id="swimming"
+                    {...register("hobby", { required: true })}
+                  />
+                  <label className="form-check-label" htmlFor="swimming">
+                    swimming
+                  </label>
+                </div>
+                <div className="form-check form-check-inline d-flex">
+                  <input
+                    className={`form-check-input ${errors.hobby && "is-invalid"}`}
+                    type="checkbox"
+                    value="reading"
+                    id="reading"
+                    {...register("hobby", { required: true })}
+                  />
+                  <label className="form-check-label" htmlFor="reading">
+                    reading
+                  </label>
+
+                  <div class="invalid-feedback">Please choose a username.</div>
+                </div>
+              </div>
+              {/* select */}
+              <div className="mb-4">
+                <select
+                  className={`form-select ${errors.city && "is-invalid"}`}
+                  aria-label="Default select example"
+                  defaultValue=""
+                  {...register("city", { required: true })}
+                >
+                  <option value="" disabled>
+                    city
+                  </option>
+                  <option value="台北市">台北市</option>
+                  <option value="新北市">新北市</option>
+                  <option value="桃園市">桃園市</option>
+                </select>
+                <div class="invalid-feedback">Please choose a username.</div>
+              </div>
+              <div>
+                <button className="me-2">送出</button>
+              </div>
+            </form>
+          </div>
+        </>
+      );
+    };
+
+    // 6.取得根容器 DOM 節點
+    const rootEl = document.querySelector("#App");
+
+    // 7.建立 React Root 物件
+    // root 是 React UI Tree 的入口 / 根
+    const root = ReactDOM.createRoot(rootEl);
+
+    // 8.將 App 元件渲染到 React Root
+    // 從這裡開始，由 React 管理這個 Root 裡的 UI
+    root.render(<App />);
+  </script>
+</html>
+
+<!--
+1. 載入 React
+        ↓
+2. 載入 ReactDOM
+        ↓
+3. 載入 Babel
+        ↓
+4. HTML 建立根容器
+        ↓
+5. 定義 App 元件
+        ↓
+6. 取得根容器 DOM
+        ↓
+7. 建立 React Root
+        ↓
+8. root.render(<App />)
+        ↓
+   React 開始管理 UI
+-->
+
+<!-- 
+root
+│
+│  render(<App />)
+│        ↓
+│     React Element
+│        ↓
+├── 管理這個 React Element 所形成的 UI Tree
+│
+└── 管理這棵 UI Tree 與實際 DOM 的更新
+-->
